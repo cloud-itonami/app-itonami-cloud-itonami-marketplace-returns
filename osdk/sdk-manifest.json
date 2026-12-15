@@ -1,0 +1,82 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-cloud-itonami-marketpl-v1",
+  "ontologyApiName": "cloudItonamiAppItonamiCloudItonamiMarketplaceRet",
+  "ontologySha256": "3bc4c0ed8671ce4d23b763b88ba5e8527a3875f31baf414d7fabdc8917e49e46",
+  "ontologyMetadataSha256": "0d04cd1d1668600c92a53e5188a9645caefaaa3f71807a16bb6ba93d9316c0e4",
+  "sdkTreeSha256": "f2add32beeea1528b6c0a06cc08ee54e3847b1341511e987f960f05772c7f382",
+  "fileCount": 18,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "0ea7a99f15eeb78581d1ba9192d106aa7e5d4fc02f78e6f4a90a8063bbacce03"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "6ba2922aba192112bfc15e06dcda8e7c8e1608c360424551820c74b14bbdcb46"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "e077e8564d1a6b1535282f8e97c1aba175f277058e648f7250f27743e9a4fa43"
+    },
+    {
+      "path": "sdk/ontology/actions/confirmItemReceived.ts",
+      "sha256": "b8eebca259941801d4d22dc51ca3797fb433907dce54740fe56795de8140ed29"
+    },
+    {
+      "path": "sdk/ontology/actions/evaluateReturnEligibility.ts",
+      "sha256": "6aa61566b4c607a44dcd34b620df4c6ae65b2a4206bbd416a3d23623d823dfe6"
+    },
+    {
+      "path": "sdk/ontology/actions/issueRma.ts",
+      "sha256": "01fbcc23dc0755905163762e1fe49d4498a6cc62032287b4665e0ae2494fcf75"
+    },
+    {
+      "path": "sdk/ontology/actions/publishSellerPolicy.ts",
+      "sha256": "8992da489830f9f3c94365932145c71fd7b1d6ebd5bd2e7152c5ff1f6b0175d5"
+    },
+    {
+      "path": "sdk/ontology/actions/releaseEscrowFunds.ts",
+      "sha256": "11c8070019a4e16934f40772ca19ae627d499b50c15932ec79e909d4de2b1015"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "2518785de50c9f2b16a732823536f34ae416e98e5bf632d5f2ba6a2fad563e4e"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "b457db399719dc7b2cd9cea9b8423d2ca8843b1c4de30a830022b90b0334ff65"
+    },
+    {
+      "path": "sdk/ontology/objects/EscrowRelease.ts",
+      "sha256": "baa44ff3ff9841709aa848a276cc3c6d93cbc440ff1da47fa73c07c86c77c621"
+    },
+    {
+      "path": "sdk/ontology/objects/ReturnGovernorDecision.ts",
+      "sha256": "6933a029cd6884a8153aa6ebe5bd91cb213e9239bf21c02467e50c3d8ed3d738"
+    },
+    {
+      "path": "sdk/ontology/objects/ReturnRequest.ts",
+      "sha256": "6d1c981190c69aa8fe8159e16017851d40a825129fa0a047c848fb2e4292e94b"
+    },
+    {
+      "path": "sdk/ontology/objects/RmaRecord.ts",
+      "sha256": "00e44f01163c6e3d2444654e0cc5c4e92d52c523e19b609c0846abe46f43d46b"
+    },
+    {
+      "path": "sdk/ontology/objects/SellerPolicy.ts",
+      "sha256": "953f2b9ae391fc5cd1e8855994942274e051ad5afa365ebb44838af0d16f4630"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}
