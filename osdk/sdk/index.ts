@@ -1,16 +1,17 @@
-export {
-  confirmItemReceived,
-  evaluateReturnEligibility,
-  issueRma,
-  publishSellerPolicy,
-  releaseEscrowFunds,
-} from './ontology/actions.js';
+export { confirmTaxonomyScheme, recordCrosswalkEdge, registerConceptNode } from './ontology/actions.js';
 export * as $Actions from './ontology/actions.js';
 export {} from './ontology/agents.js';
 export * as $Agents from './ontology/agents.js';
 export { DomainGovernedArtifact } from './ontology/interfaces.js';
 export * as $Interfaces from './ontology/interfaces.js';
-export { EscrowRelease, ReturnGovernorDecision, ReturnRequest, RmaRecord, SellerPolicy } from './ontology/objects.js';
+export {
+  RepositoryAnchor,
+  MarketplaceReturnsConceptNode,
+  MarketplaceReturnsCrosswalkEdge,
+  MarketplaceReturnsReceipt,
+  MarketplaceReturnsSchemeEntry,
+  BunruiTaikeiScheme,
+} from './ontology/objects.js';
 export * as $Objects from './ontology/objects.js';
 export {} from './ontology/queries.js';
 export * as $Queries from './ontology/queries.js';

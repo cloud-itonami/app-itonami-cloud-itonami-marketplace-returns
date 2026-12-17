@@ -1,9 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { RmaRecord } from './RmaRecord.js';
-import type { SellerPolicy } from './SellerPolicy.js';
-import type { ReturnGovernorDecision } from './ReturnGovernorDecision.js';
+import type { MarketplaceReturnsSchemeEntry } from './MarketplaceReturnsSchemeEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,35 +15,34 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace ReturnRequest {
+export namespace MarketplaceReturnsReceipt {
   export type PropertyKeys =
-    | 'buyerId'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
-    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'itemCategory'
-    | 'orderId'
-    | 'reasonCode'
-    | 'requestedAt'
-    | 'sellerId'
+    | 'ontologyVerificationState'
+    | 'receiptId'
+    | 'repositoryAnchorId'
+    | 'rootCid'
+    | 'schemeEntryId'
+    | 'storageBackend'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'verifiedAt';
 
   export interface Links {
-    readonly governingPolicy: $SingleLinkAccessor<SellerPolicy>;
-    readonly governorDecisions: ReturnGovernorDecision.ObjectSet;
-    readonly rmaRecords: RmaRecord.ObjectSet;
+    readonly schemeEntry: $SingleLinkAccessor<MarketplaceReturnsSchemeEntry>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'BuyerId'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly buyerId: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -61,12 +58,6 @@ export namespace ReturnRequest {
     /**
      *   property status: active
      *
-     *   display name: 'EntityId'
-     */
-    readonly entityId: $PropType['string'];
-    /**
-     *   property status: active
-     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -79,33 +70,39 @@ export namespace ReturnRequest {
     /**
      *   property status: active
      *
-     *   display name: 'ItemCategory'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly itemCategory: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'OrderId'
+     *   display name: 'ReceiptId'
      */
-    readonly orderId: $PropType['string'] | undefined;
+    readonly receiptId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'ReasonCode'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly reasonCode: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RequestedAt'
+     *   display name: 'RootCid'
      */
-    readonly requestedAt: $PropType['timestamp'] | undefined;
+    readonly rootCid: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SellerId'
+     *   display name: 'SchemeEntryId'
      */
-    readonly sellerId: $PropType['string'] | undefined;
+    readonly schemeEntryId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StorageBackend'
+     */
+    readonly storageBackend: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -118,38 +115,44 @@ export namespace ReturnRequest {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'VerifiedAt'
+     */
+    readonly verifiedAt: $PropType['timestamp'] | undefined;
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<ReturnRequest, ReturnRequest.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<MarketplaceReturnsReceipt, MarketplaceReturnsReceipt.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof ReturnRequest.Props = keyof ReturnRequest.Props,
-  > = $Osdk.Instance<ReturnRequest, OPTIONS, K>;
+    K extends keyof MarketplaceReturnsReceipt.Props = keyof MarketplaceReturnsReceipt.Props,
+  > = $Osdk.Instance<MarketplaceReturnsReceipt, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof ReturnRequest.Props = keyof ReturnRequest.Props,
+    K extends keyof MarketplaceReturnsReceipt.Props = keyof MarketplaceReturnsReceipt.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface ReturnRequest extends $ObjectTypeDefinition {
+export interface MarketplaceReturnsReceipt extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'ReturnRequest';
-  primaryKeyApiName: 'entityId';
+  apiName: 'MarketplaceReturnsReceipt';
+  primaryKeyApiName: 'receiptId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: ReturnRequest.ObjectSet;
-    props: ReturnRequest.Props;
-    linksType: ReturnRequest.Links;
-    strictProps: ReturnRequest.StrictProps;
-    requiredProps: 'entityId';
-    apiName: 'ReturnRequest';
-    description: "A buyer-initiated request to return a delivered item under the seller's published policy.";
-    displayName: 'Return Request';
+    objectSet: MarketplaceReturnsReceipt.ObjectSet;
+    props: MarketplaceReturnsReceipt.Props;
+    linksType: MarketplaceReturnsReceipt.Links;
+    strictProps: MarketplaceReturnsReceipt.StrictProps;
+    requiredProps: 'receiptId';
+    apiName: 'MarketplaceReturnsReceipt';
+    description: 'Content-addressed CARv2 / B2 persistence receipt for MARKETPLACE-RETURNS.';
+    displayName: 'MARKETPLACE-RETURNS Yataverse Receipt';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -157,26 +160,24 @@ export interface ReturnRequest extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      governingPolicy: $ObjectMetadata.Link<SellerPolicy, false>;
-      governorDecisions: $ObjectMetadata.Link<ReturnGovernorDecision, true>;
-      rmaRecords: $ObjectMetadata.Link<RmaRecord, true>;
+      schemeEntry: $ObjectMetadata.Link<MarketplaceReturnsSchemeEntry, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'receiptId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'BuyerId'
+       *   display name: 'CanonicalTargetId'
        */
-      buyerId: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -192,12 +193,6 @@ export interface ReturnRequest extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EntityId'
-       */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -210,33 +205,39 @@ export interface ReturnRequest extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ItemCategory'
+       *   display name: 'OntologyVerificationState'
        */
-      itemCategory: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'OrderId'
+       *   display name: 'ReceiptId'
        */
-      orderId: $PropertyDef<'string', 'nullable', 'single'>;
+      receiptId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ReasonCode'
+       *   display name: 'RepositoryAnchorId'
        */
-      reasonCode: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RequestedAt'
+       *   display name: 'RootCid'
        */
-      requestedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      rootCid: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SellerId'
+       *   display name: 'SchemeEntryId'
        */
-      sellerId: $PropertyDef<'string', 'nullable', 'single'>;
+      schemeEntryId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StorageBackend'
+       */
+      storageBackend: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -249,22 +250,28 @@ export interface ReturnRequest extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'VerifiedAt'
+       */
+      verifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
     };
-    rid: 'ri.ReturnRequest';
+    rid: 'ri.MarketplaceReturnsReceipt';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'receiptId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const ReturnRequest = {
+export const MarketplaceReturnsReceipt = {
   type: 'object',
-  apiName: 'ReturnRequest',
+  apiName: 'MarketplaceReturnsReceipt',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'receiptId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.ReturnRequest',
+    rid: 'ri.MarketplaceReturnsReceipt',
   },
-} satisfies ReturnRequest & { internalDoNotUseMetadata: { rid: string } } as ReturnRequest;
+} satisfies MarketplaceReturnsReceipt & { internalDoNotUseMetadata: { rid: string } } as MarketplaceReturnsReceipt;
