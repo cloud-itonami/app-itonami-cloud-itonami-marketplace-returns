@@ -2,107 +2,95 @@
 ; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
 ; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
 
-(ontology cloud.itonami.marketplacereturnsrma.ontology
+(ontology cloud.itonami.marketplacereturns.ontology
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :confirmed)
+  (:as-of "2026-12-17")
   (:authority "cloud-itonami/app-itonami-cloud-itonami-marketplace-returns")
-  (:iri-base "https://itonami.cloud/ns/marketplace-returns-rma#")
+  (:iri-base "https://itonami.cloud/ns/marketplace-returns#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
-  (class :marketplace-returns-rma/ReturnRequest
+  (class :marketplace-returns/MarketplaceReturnsSchemeEntry
     (:extends [:kotoba/Resource])
-    (:implements [:marketplace-returns-rma/DomainGovernedArtifact])
-    (:primary-key :marketplace-returns-rma/entityId)
-    (:required [:marketplace-returns-rma/entityId :marketplace-returns-rma/orderId :marketplace-returns-rma/buyerId :marketplace-returns-rma/sellerId :marketplace-returns-rma/requestedAt :marketplace-returns-rma/reasonCode :marketplace-returns-rma/itemCategory])
-    (:invariant "A return request is eligible if and only if: (1) it is not a disputed claim, (2) the delivery date falls within the seller's return window,")
-    (:meaning "governor-decision"))
+    (:implements [:gov/DomainGovernedArtifact :oac/ContentAddressedArtifact])
+    (:verification-state :confirmed)
+    (:primary-key :marketplace-returns/schemeEntryId)
+    (:required [:marketplace-returns/schemeEntryId :marketplace-returns/schemeCode :marketplace-returns/canonicalParentScheme :marketplace-returns/codebookDigest :marketplace-returns/revisionLabel])
+    (:invariant "Confirmed deterministically from official codebook + itonami/ontology/oac-keisan-shushu.kotoba.")
+    (:meaning "Canonical scheme entry implementing oac.ContentAddressedArtifact (MARKETPLACE-RETURNS)"))
 
-  (class :marketplace-returns-rma/RmaRecord
+  (class :marketplace-returns/MarketplaceReturnsConceptNode
     (:extends [:kotoba/Resource])
-    (:implements [:marketplace-returns-rma/DomainGovernedArtifact])
-    (:primary-key :marketplace-returns-rma/entityId)
-    (:required [:marketplace-returns-rma/entityId :marketplace-returns-rma/rmaNumber :marketplace-returns-rma/returnRequestId :marketplace-returns-rma/issuedAt :marketplace-returns-rma/shippingLabelIssued :marketplace-returns-rma/itemReceivedAt :marketplace-returns-rma/refundAmount])
-    (:invariant "An RMA transitions through: issued -> label-issued -> item-received -> refund-processed -> escrow-released. No transition may be skipped, an")
-    (:meaning "state-machine"))
+    (:implements [:gov/DomainGovernedArtifact :oac/ContentAddressedArtifact])
+    (:verification-state :confirmed)
+    (:primary-key :marketplace-returns/conceptNodeId)
+    (:required [:marketplace-returns/conceptNodeId :marketplace-returns/classificationCode :marketplace-returns/canonicalLabel :marketplace-returns/hierarchyDepth :marketplace-returns/parentConceptCode :marketplace-returns/schemeEntryId])
+    (:invariant "Every concept node binds to a schemeEntryId and official classificationCode.")
+    (:meaning "Individual node in MARKETPLACE-RETURNS hierarchy"))
 
-  (class :marketplace-returns-rma/SellerPolicy
+  (class :marketplace-returns/MarketplaceReturnsCrosswalkEdge
     (:extends [:kotoba/Resource])
-    (:implements [:marketplace-returns-rma/DomainGovernedArtifact])
-    (:primary-key :marketplace-returns-rma/entityId)
-    (:required [:marketplace-returns-rma/entityId :marketplace-returns-rma/policyId :marketplace-returns-rma/sellerId :marketplace-returns-rma/returnWindowDays :marketplace-returns-rma/excludedCategories :marketplace-returns-rma/requiresOriginalPackaging :marketplace-returns-rma/publishedAt])
-    (:invariant "A return request is classified as a dispute if and only if the buyer and seller disagree on the facts of delivery or product condition. Disp")
-    (:meaning "classification"))
+    (:implements [:gov/DomainGovernedArtifact :oac/ContentAddressedArtifact])
+    (:verification-state :confirmed)
+    (:primary-key :marketplace-returns/crosswalkEdgeId)
+    (:required [:marketplace-returns/crosswalkEdgeId :marketplace-returns/targetSchemeCode :marketplace-returns/targetConceptCode :marketplace-returns/mappingRelation :marketplace-returns/conceptNodeId])
+    (:invariant "Crosswalk edges carry non-empty targetSchemeCode and explicit mappingRelation.")
+    (:meaning "Cross-scheme semantic mapping edge for MARKETPLACE-RETURNS"))
 
-  (class :marketplace-returns-rma/ReturnGovernorDecision
+  (class :marketplace-returns/MarketplaceReturnsReceipt
     (:extends [:kotoba/Resource])
-    (:implements [:marketplace-returns-rma/DomainGovernedArtifact])
-    (:primary-key :marketplace-returns-rma/entityId)
-    (:required [:marketplace-returns-rma/entityId :marketplace-returns-rma/decisionId :marketplace-returns-rma/returnRequestId :marketplace-returns-rma/decisionTimestamp :marketplace-returns-rma/eligibilityResult :marketplace-returns-rma/policyVersionUsed :marketplace-returns-rma/evaluationTrace])
-    (:invariant "Every governor decision must record the exact policy version used. A seller may not retroactively change policy to alter a past decision's o")
-    (:meaning "audit-integrity"))
+    (:implements [:gov/DomainGovernedArtifact :oac/ContentAddressedArtifact])
+    (:verification-state :confirmed)
+    (:primary-key :marketplace-returns/receiptId)
+    (:required [:marketplace-returns/receiptId :marketplace-returns/rootCid :marketplace-returns/storageBackend :marketplace-returns/verifiedAt :marketplace-returns/schemeEntryId])
+    (:invariant "r2Used=false; every receipt records a valid CIDv1 rootCid.")
+    (:meaning "Content-addressed Backblaze B2 persistence receipt for MARKETPLACE-RETURNS"))
 
-  (class :marketplace-returns-rma/EscrowRelease
-    (:extends [:kotoba/Resource])
-    (:implements [:marketplace-returns-rma/DomainGovernedArtifact])
-    (:primary-key :marketplace-returns-rma/entityId)
-    (:required [:marketplace-returns-rma/entityId :marketplace-returns-rma/releaseId :marketplace-returns-rma/rmaRecordId :marketplace-returns-rma/releasedAt :marketplace-returns-rma/releaseAmount :marketplace-returns-rma/targetState :marketplace-returns-rma/isConfirmed])
-    (:invariant "Once escrow funds reach the refunded state, no further transition is permitted. The refunded state is irreversible and requires no further h")
-    (:meaning "financial-safety"))
+  (relation :marketplace-returns/schemeToConceptNodes
+    (:from :marketplace-returns/MarketplaceReturnsSchemeEntry)
+    (:to :marketplace-returns/MarketplaceReturnsConceptNode)
+    (:foreign-key :marketplace-returns/schemeEntryId))
 
-  (relation :marketplace-returns-rma/returnRequestHasRma
-    (:from :marketplace-returns-rma/ReturnRequest)
-    (:to :marketplace-returns-rma/RmaRecord)
-    (:foreign-key :marketplace-returns-rma/entityId))
+  (relation :marketplace-returns/conceptToCrosswalkEdges
+    (:from :marketplace-returns/MarketplaceReturnsConceptNode)
+    (:to :marketplace-returns/MarketplaceReturnsCrosswalkEdge)
+    (:foreign-key :marketplace-returns/conceptNodeId))
 
-  (relation :marketplace-returns-rma/sellerPolicyGovernsReturn
-    (:from :marketplace-returns-rma/SellerPolicy)
-    (:to :marketplace-returns-rma/ReturnRequest)
-    (:foreign-key :marketplace-returns-rma/entityId))
+  (relation :marketplace-returns/schemeToReceipts
+    (:from :marketplace-returns/MarketplaceReturnsSchemeEntry)
+    (:to :marketplace-returns/MarketplaceReturnsReceipt)
+    (:foreign-key :marketplace-returns/schemeEntryId))
 
-  (relation :marketplace-returns-rma/returnRequestEvaluatedByGovernor
-    (:from :marketplace-returns-rma/ReturnRequest)
-    (:to :marketplace-returns-rma/ReturnGovernorDecision)
-    (:foreign-key :marketplace-returns-rma/entityId))
+  (cross-relation :marketplace-returns/marketplaceReturnsToRepositoryAnchor
+    (:from :marketplace-returns/MarketplaceReturnsSchemeEntry)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :marketplace-returns/repositoryAnchorId))
 
-  (relation :marketplace-returns-rma/rmaRecordTriggersEscrowRelease
-    (:from :marketplace-returns-rma/RmaRecord)
-    (:to :marketplace-returns-rma/EscrowRelease)
-    (:foreign-key :marketplace-returns-rma/entityId))
+  (cross-relation :marketplace-returns/marketplaceReturnsToCanonicalParent
+    (:from :marketplace-returns/MarketplaceReturnsSchemeEntry)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/BunruiTaikeiScheme)
+    (:foreign-key :marketplace-returns/canonicalTargetId))
 
-  (relation :marketplace-returns-rma/sellerPolicyAppliesToSeller
-    (:from :marketplace-returns-rma/SellerPolicy)
-    (:to :marketplace-returns-rma/ReturnGovernorDecision)
-    (:foreign-key :marketplace-returns-rma/entityId))
-
-  (action :marketplace-returns-rma/evaluate-return-eligibility
-    (:target :marketplace-returns-rma/ReturnRequest)
+  (action :marketplace-returns/confirm-taxonomy-scheme
+    (:target :marketplace-returns/MarketplaceReturnsSchemeEntry)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Runs the ReturnsGovernor langgraph to mechanically determine whether a return request is eligible under the seller's published policy. Only applies policy rules to undisputed facts"))
+    (:meaning "Confirm MARKETPLACE-RETURNS scheme linkage to itonami .kotoba with VALIDATE_ONLY dry-run."))
 
-  (action :marketplace-returns-rma/issue-rma
-    (:target :marketplace-returns-rma/RmaRecord)
+  (action :marketplace-returns/register-concept-node
+    (:target :marketplace-returns/MarketplaceReturnsConceptNode)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Creates an RMA record and generates a prepaid return shipping label for an approved return request."))
+    (:meaning "Deterministically register a MARKETPLACE-RETURNS concept node from the official codebook."))
 
-  (action :marketplace-returns-rma/confirm-item-received
-    (:target :marketplace-returns-rma/RmaRecord)
+  (action :marketplace-returns/record-crosswalk-edge
+    (:target :marketplace-returns/MarketplaceReturnsCrosswalkEdge)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Records the timestamp when the seller confirms physical receipt of the returned item, enabling refund processing."))
-
-  (action :marketplace-returns-rma/release-escrow-funds
-    (:target :marketplace-returns-rma/EscrowRelease)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Initiates the escrow fund release to the refunded state upon confirmed return receipt and refund approval."))
-
-  (action :marketplace-returns-rma/publish-seller-policy
-    (:target :marketplace-returns-rma/SellerPolicy)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Publishes or updates a seller's return policy document, making it available for governor eligibility evaluation."))
+    (:meaning "Record a verified crosswalk edge from MARKETPLACE-RETURNS."))
 
 )

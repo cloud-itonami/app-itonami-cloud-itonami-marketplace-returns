@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,306 +34,327 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-cloud-itonami-marketplace-returns under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.BunruiTaikeiScheme",
+  displayName: "Bunrui Taikei Scheme",
+  pluralDisplayName: "Bunrui Taikei Schemes",
+  primaryKeyPropertyApiName: "schemeId",
+  titlePropertyApiName: "schemeId",
+  properties: [
+    { apiName: "schemeId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
 
-export const objReturnRequest = defineObject({
-  apiName: "ReturnRequest",
-  displayName: "Return Request",
-  pluralDisplayName: "Return Requests",
-  description: "A buyer-initiated request to return a delivered item under the seller's published policy.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
+export const objMarketplaceReturnsSchemeEntry = defineObject({
+  apiName: "MarketplaceReturnsSchemeEntry",
+  displayName: "MARKETPLACE-RETURNS Scheme Entry",
+  pluralDisplayName: "MARKETPLACE-RETURNS Scheme Entrys",
+  description: "Confirmed canonical scheme entry aligned to oac.BunruiTaikeiScheme (MARKETPLACE-RETURNS).",
+  primaryKeyPropertyApiName: "schemeEntryId",
+  titlePropertyApiName: "schemeEntryId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    entityId: str(),
-    orderId: str(),
-    buyerId: str(),
-    sellerId: str(),
-    requestedAt: ts(),
-    reasonCode: str(),
-    itemCategory: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    schemeEntryId: str(),
+    schemeCode: str(),
+    canonicalParentScheme: str(),
+    codebookDigest: str(),
+    revisionLabel: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objRmaRecord = defineObject({
-  apiName: "RmaRecord",
-  displayName: "RMA Record",
-  pluralDisplayName: "RMA Records",
-  description: "A Return Merchandise Authorization issued after a return request is approved, tracking the physical return and refund lifecycle.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
+export const objMarketplaceReturnsConceptNode = defineObject({
+  apiName: "MarketplaceReturnsConceptNode",
+  displayName: "MARKETPLACE-RETURNS Concept Node",
+  pluralDisplayName: "MARKETPLACE-RETURNS Concept Nodes",
+  description: "Deterministic classification node implementing oac.ContentAddressedArtifact.",
+  primaryKeyPropertyApiName: "conceptNodeId",
+  titlePropertyApiName: "conceptNodeId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    entityId: str(),
-    rmaNumber: str(),
-    returnRequestId: str(),
-    issuedAt: ts(),
-    shippingLabelIssued: bool(),
-    itemReceivedAt: ts(),
-    refundAmount: dbl(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    conceptNodeId: str(),
+    classificationCode: str(),
+    canonicalLabel: str(),
+    hierarchyDepth: int(),
+    parentConceptCode: str(),
+    schemeEntryId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objSellerPolicy = defineObject({
-  apiName: "SellerPolicy",
-  displayName: "Seller Return Policy",
-  pluralDisplayName: "Seller Return Policys",
-  description: "A seller's published return policy document defining eligibility windows, category exclusions, and refund conditions.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
+export const objMarketplaceReturnsCrosswalkEdge = defineObject({
+  apiName: "MarketplaceReturnsCrosswalkEdge",
+  displayName: "MARKETPLACE-RETURNS Crosswalk Edge",
+  pluralDisplayName: "MARKETPLACE-RETURNS Crosswalk Edges",
+  description: "Deterministic typed crosswalk link connecting MARKETPLACE-RETURNS concepts to external registries.",
+  primaryKeyPropertyApiName: "crosswalkEdgeId",
+  titlePropertyApiName: "crosswalkEdgeId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    entityId: str(),
-    policyId: str(),
-    sellerId: str(),
-    returnWindowDays: int(),
-    excludedCategories: str(),
-    requiresOriginalPackaging: bool(),
-    publishedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    crosswalkEdgeId: str(),
+    targetSchemeCode: str(),
+    targetConceptCode: str(),
+    mappingRelation: str(),
+    conceptNodeId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objReturnGovernorDecision = defineObject({
-  apiName: "ReturnGovernorDecision",
-  displayName: "Governor Decision",
-  pluralDisplayName: "Governor Decisions",
-  description: "An immutable audit record of the ReturnsGovernor's eligibility decision on a return request.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
+export const objMarketplaceReturnsReceipt = defineObject({
+  apiName: "MarketplaceReturnsReceipt",
+  displayName: "MARKETPLACE-RETURNS Yataverse Receipt",
+  pluralDisplayName: "MARKETPLACE-RETURNS Yataverse Receipts",
+  description: "Content-addressed CARv2 / B2 persistence receipt for MARKETPLACE-RETURNS.",
+  primaryKeyPropertyApiName: "receiptId",
+  titlePropertyApiName: "receiptId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    entityId: str(),
-    decisionId: str(),
-    returnRequestId: str(),
-    decisionTimestamp: ts(),
-    eligibilityResult: bool(),
-    policyVersionUsed: str(),
-    evaluationTrace: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    receiptId: str(),
+    rootCid: str(),
+    storageBackend: str(),
+    verifiedAt: ts(),
+    schemeEntryId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objEscrowRelease = defineObject({
-  apiName: "EscrowRelease",
-  displayName: "Escrow Release",
-  pluralDisplayName: "Escrow Releases",
-  description: "A record of escrow fund release tied to a completed return, moving funds to the refunded state.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    releaseId: str(),
-    rmaRecordId: str(),
-    releasedAt: ts(),
-    releaseAmount: dbl(),
-    targetState: str(),
-    isConfirmed: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const linkReturnRequestHasRma = defineLink({
-  apiName: "returnRequestHasRma",
+export const linkSchemeToConceptNodes = defineLink({
+  apiName: "schemeToConceptNodes",
   one: {
-    object: objReturnRequest,
+    object: objMarketplaceReturnsSchemeEntry,
     metadata: {
-      apiName: "rmaRecords",
-      displayName: "rmaRecords",
-      pluralDisplayName: "rmaRecords",
+      apiName: "conceptNodes",
+      displayName: "conceptNodes",
+      pluralDisplayName: "conceptNodes",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objRmaRecord,
+    object: objMarketplaceReturnsConceptNode,
     metadata: {
-      apiName: "returnRequest",
-      displayName: "returnRequest",
-      pluralDisplayName: "returnRequest",
+      apiName: "schemeEntry",
+      displayName: "schemeEntry",
+      pluralDisplayName: "schemeEntry",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "schemeEntryId",
 });
 
-export const linkSellerPolicyGovernsReturn = defineLink({
-  apiName: "sellerPolicyGovernsReturn",
+export const linkConceptToCrosswalkEdges = defineLink({
+  apiName: "conceptToCrosswalkEdges",
   one: {
-    object: objSellerPolicy,
+    object: objMarketplaceReturnsConceptNode,
     metadata: {
-      apiName: "governedReturnRequests",
-      displayName: "governedReturnRequests",
-      pluralDisplayName: "governedReturnRequests",
+      apiName: "crosswalkEdges",
+      displayName: "crosswalkEdges",
+      pluralDisplayName: "crosswalkEdges",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objReturnRequest,
+    object: objMarketplaceReturnsCrosswalkEdge,
     metadata: {
-      apiName: "governingPolicy",
-      displayName: "governingPolicy",
-      pluralDisplayName: "governingPolicy",
+      apiName: "sourceConcept",
+      displayName: "sourceConcept",
+      pluralDisplayName: "sourceConcept",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "conceptNodeId",
 });
 
-export const linkReturnRequestEvaluatedByGovernor = defineLink({
-  apiName: "returnRequestEvaluatedByGovernor",
+export const linkSchemeToReceipts = defineLink({
+  apiName: "schemeToReceipts",
   one: {
-    object: objReturnRequest,
+    object: objMarketplaceReturnsSchemeEntry,
     metadata: {
-      apiName: "governorDecisions",
-      displayName: "governorDecisions",
-      pluralDisplayName: "governorDecisions",
+      apiName: "persistenceReceipts",
+      displayName: "persistenceReceipts",
+      pluralDisplayName: "persistenceReceipts",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objReturnGovernorDecision,
+    object: objMarketplaceReturnsReceipt,
     metadata: {
-      apiName: "evaluatedRequest",
-      displayName: "evaluatedRequest",
-      pluralDisplayName: "evaluatedRequest",
+      apiName: "schemeEntry",
+      displayName: "schemeEntry",
+      pluralDisplayName: "schemeEntry",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "schemeEntryId",
 });
 
-export const linkRmaRecordTriggersEscrowRelease = defineLink({
-  apiName: "rmaRecordTriggersEscrowRelease",
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "marketplaceReturnsToRepositoryAnchor",
   one: {
-    object: objRmaRecord,
+    object: extRepositoryAnchor as unknown as ObjectType,
     metadata: {
-      apiName: "escrowReleases",
-      displayName: "escrowReleases",
-      pluralDisplayName: "escrowReleases",
+      apiName: "marketplaceReturnsGovernedRecords",
+      displayName: "marketplaceReturnsGovernedRecords",
+      pluralDisplayName: "marketplaceReturnsGovernedRecords",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objEscrowRelease,
+    object: objMarketplaceReturnsSchemeEntry,
     metadata: {
-      apiName: "triggeringRma",
-      displayName: "triggeringRma",
-      pluralDisplayName: "triggeringRma",
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "repositoryAnchorId",
 });
 
-export const linkSellerPolicyAppliesToSeller = defineLink({
-  apiName: "sellerPolicyAppliesToSeller",
+export const linkToCanonicalParent = defineLink({
+  apiName: "marketplaceReturnsToCanonicalParent",
   one: {
-    object: objSellerPolicy,
+    object: extCanonicalParent as unknown as ObjectType,
     metadata: {
-      apiName: "appliedDecisions",
-      displayName: "appliedDecisions",
-      pluralDisplayName: "appliedDecisions",
+      apiName: "marketplaceReturnsSchemeItems",
+      displayName: "marketplaceReturnsSchemeItems",
+      pluralDisplayName: "marketplaceReturnsSchemeItems",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objReturnGovernorDecision,
+    object: objMarketplaceReturnsSchemeEntry,
     metadata: {
-      apiName: "applyingPolicy",
-      displayName: "applyingPolicy",
-      pluralDisplayName: "applyingPolicy",
+      apiName: "canonicalScheme",
+      displayName: "canonicalScheme",
+      pluralDisplayName: "canonicalScheme",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
-export const actionEvaluateReturnEligibility = defineCreateObjectAction({
-  objectType: objReturnRequest,
-  apiName: "evaluate-return-eligibility",
-  displayName: "Evaluate Return Eligibility",
-  description: "Runs the ReturnsGovernor langgraph to mechanically determine whether a return request is eligible under the seller's published policy. Only applies policy rules to undisputed facts",
+export const actionConfirmTaxonomyScheme = defineCreateObjectAction({
+  objectType: objMarketplaceReturnsSchemeEntry,
+  apiName: "confirm-taxonomy-scheme",
+  displayName: "Confirm Taxonomy Scheme",
+  description: "Confirm MARKETPLACE-RETURNS scheme linkage to itonami .kotoba with VALIDATE_ONLY dry-run.",
   status: "active",
   parameterConfiguration: {
-    entityId: reqStr(),
-    orderId: reqStr(),
-    buyerId: reqStr(),
-    sellerId: reqStr(),
+    schemeEntryId: reqStr(),
+    schemeCode: reqStr(),
+    canonicalParentScheme: reqStr(),
+    codebookDigest: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -339,17 +363,17 @@ export const actionEvaluateReturnEligibility = defineCreateObjectAction({
   },
 });
 
-export const actionIssueRma = defineCreateObjectAction({
-  objectType: objRmaRecord,
-  apiName: "issue-rma",
-  displayName: "Issue RMA",
-  description: "Creates an RMA record and generates a prepaid return shipping label for an approved return request.",
+export const actionRegisterConceptNode = defineCreateObjectAction({
+  objectType: objMarketplaceReturnsConceptNode,
+  apiName: "register-concept-node",
+  displayName: "Register Concept Node",
+  description: "Deterministically register a MARKETPLACE-RETURNS concept node from the official codebook.",
   status: "active",
   parameterConfiguration: {
-    entityId: reqStr(),
-    rmaNumber: reqStr(),
-    returnRequestId: reqStr(),
-    issuedAt: reqTs(),
+    conceptNodeId: reqStr(),
+    classificationCode: reqStr(),
+    canonicalLabel: reqStr(),
+    hierarchyDepth: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -358,55 +382,17 @@ export const actionIssueRma = defineCreateObjectAction({
   },
 });
 
-export const actionConfirmItemReceived = defineCreateObjectAction({
-  objectType: objRmaRecord,
-  apiName: "confirm-item-received",
-  displayName: "Confirm Item Received",
-  description: "Records the timestamp when the seller confirms physical receipt of the returned item, enabling refund processing.",
+export const actionRecordCrosswalkEdge = defineCreateObjectAction({
+  objectType: objMarketplaceReturnsCrosswalkEdge,
+  apiName: "record-crosswalk-edge",
+  displayName: "Record Crosswalk Edge",
+  description: "Record a verified crosswalk edge from MARKETPLACE-RETURNS.",
   status: "active",
   parameterConfiguration: {
-    entityId: reqStr(),
-    rmaNumber: reqStr(),
-    returnRequestId: reqStr(),
-    issuedAt: reqTs(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionReleaseEscrowFunds = defineCreateObjectAction({
-  objectType: objEscrowRelease,
-  apiName: "release-escrow-funds",
-  displayName: "Release Escrow Funds",
-  description: "Initiates the escrow fund release to the refunded state upon confirmed return receipt and refund approval.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    releaseId: reqStr(),
-    rmaRecordId: reqStr(),
-    releasedAt: reqTs(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionPublishSellerPolicy = defineCreateObjectAction({
-  objectType: objSellerPolicy,
-  apiName: "publish-seller-policy",
-  displayName: "Publish Seller Policy",
-  description: "Publishes or updates a seller's return policy document, making it available for governor eligibility evaluation.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    policyId: reqStr(),
-    sellerId: reqStr(),
-    returnWindowDays: reqInt(),
+    crosswalkEdgeId: reqStr(),
+    targetSchemeCode: reqStr(),
+    targetConceptCode: reqStr(),
+    mappingRelation: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
